@@ -160,7 +160,7 @@
     hueWheel: $("#hue-wheel"),
     wheelReadout: $("#wheel-readout"),
     wheelSuggestions: $("#wheel-suggestions"),
-    valueStrip: $("#value-strip"),
+    ladders: $("#ladders"),
     valueStripHint: $("#value-strip-hint"),
     tempChip: $("#temp-chip"),
     stickyResult: $("#sticky-result"),
@@ -341,45 +341,41 @@
     }));
   }
 
+  function blackName() {
+    return state.mode === "oil" || state.mode === "gouache" ? "Ivory Black" : "Carbon Black";
+  }
+
   /**
-   * @param {{ water?: number, white?: number, black?: number, opacity?: number }} [ov]
+   * @param {{ water?: number, white?: number, black?: number, opacity?: number, extra?: { hex: string, factor: number, name: string }[] }} [ov]
+   *   `extra` factors are fractions of the mix's pigment total — 0.5 means half as much as all the tubes together.
    */
   function computeMassTone(ov = {}) {
     const white = ov.white ?? state.white;
     const black = ov.black ?? state.black;
-    const entries = baseMixEntries();
-    if (!entries.length) return null;
+    const base = baseMixEntries();
+    if (!base.length) return null;
 
+    const entries = [...base];
+    const pigmentTotal = base.reduce((a, e) => a + e.factor, 0);
     if (usesWhiteBlack()) {
-      const extra = [...entries];
-      const pigmentTotal = entries.reduce((a, e) => a + e.factor, 0);
       if (white > 0) {
-        const whiteName =
-          state.mode === "oil"
-            ? "Titanium White"
-            : state.mode === "gouache"
-              ? "Zinc / Titanium White"
-              : "Titanium White";
-        extra.push({
+        entries.push({
           hex: "#F7F5F0",
           factor: (white / 100) * pigmentTotal * 1.4,
-          name: whiteName,
+          name: state.mode === "gouache" ? "Zinc / Titanium White" : "Titanium White",
         });
       }
-      if (black > 0 && (state.mode === "acrylic" || state.mode === "oil")) {
-        extra.push({
+      if (black > 0) {
+        entries.push({
           hex: "#1A1A1A",
           factor: (black / 100) * pigmentTotal * 1.1,
-          name: state.mode === "oil" ? "Ivory Black" : "Carbon Black",
+          name: blackName(),
         });
       }
-      return {
-        pigment: mixPigments(extra),
-        rgbAvg: mixRgbAverage(extra),
-        entries: extra,
-      };
     }
-
+    for (const e of ov.extra || []) {
+      if (e.factor > 0) entries.push({ ...e, factor: e.factor * pigmentTotal });
+    }
     return {
       pigment: mixPigments(entries),
       rgbAvg: mixRgbAverage(entries),
@@ -496,6 +492,20 @@
     return d > 180 ? 360 - d : d;
   }
 
+  /** The water / white / black / body notes that follow a recipe's parts. */
+  function recipeControlBits() {
+    const bits = [];
+    if (usesDilution()) {
+      const word = state.mode === "ink" ? "dilution" : "water";
+      const strength = state.mode === "ink" ? "strength" : "wash strength";
+      bits.push(`${word} ~${state.water}% (${strength} ${100 - state.water}%)`);
+    }
+    if (state.white > 0 && usesWhiteBlack()) bits.push(`+${state.white}% white`);
+    if (state.black > 0 && usesWhiteBlack()) bits.push(`+${state.black}% black`);
+    if (usesBody()) bits.push(`body ${state.opacity}%`);
+    return bits;
+  }
+
   function buildRecipe(entries) {
     if (!entries || !entries.length) return "Add paints to build a recipe.";
 
@@ -511,27 +521,7 @@
         })
         .join(" + ");
 
-      const bits = [];
-      if (usesDilution()) {
-        if (state.mode === "ink") {
-          bits.push(
-            `dilution ~${state.water}% (strength ${100 - state.water}%)`
-          );
-        } else {
-          bits.push(
-            `water ~${state.water}% (wash strength ${100 - state.water}%)`
-          );
-        }
-      }
-      if (state.white > 0 && usesWhiteBlack()) {
-        bits.push(`+${state.white}% white`);
-      }
-      if (state.black > 0 && (state.mode === "acrylic" || state.mode === "oil")) {
-        bits.push(`+${state.black}% black`);
-      }
-      if (usesBody()) {
-        bits.push(`body ${state.opacity}%`);
-      }
+      const bits = recipeControlBits();
       const suffix = bits.length ? " · " + bits.join(", ") : "";
       return parts + suffix;
     }
@@ -548,62 +538,45 @@
   }
 
   // ——— Render ———
+  const CONTROL_COPY = {
+    "#water-label": { ink: "Dilution (water)", default: "Water" },
+    "#water-hint": {
+      watercolour:
+        "More water → lighter wash. Paper is your lightest value — avoid white paint when you can.",
+      gouache:
+        "Water thins for washes; dry gouache is opaque. Designers often lighten with white, not only water.",
+      ink: "More water → lighter wash. Layer dry glazes for depth; dye inks stain, pigment inks sit more on the surface.",
+      default:
+        "More water → lighter wash. Paper is your lightest value — avoid white paint when you can.",
+    },
+    "#white-label": {
+      gouache: "White (zinc / titanium)",
+      oil: "Titanium / lead white (proxy)",
+      default: "Titanium white",
+    },
+    "#black-label": {
+      oil: "Ivory / lamp black",
+      gouache: "Ivory / lamp black",
+      default: "Carbon black",
+    },
+    "#opacity-label": {
+      oil: "Body / paint load",
+      gouache: "Opacity / body",
+      default: "Body / covering power",
+    },
+    "#body-hint": {
+      gouache:
+        "High opacity covers like designer’s gouache. Lower body + water for more watercolour-like layers.",
+      oil: "Mass-tone first, then tint/shade. Lower body ≈ more medium — fat-over-lean still applies on the canvas.",
+      default:
+        "White tints, black shades. High body covers the ground; lower body acts more like a glaze.",
+    },
+  };
+
   function updateControlCopy() {
-    const waterLabel = $("#water-label");
-    const waterHint = $("#water-hint");
-    const whiteLabel = $("#white-label");
-    const blackLabel = $("#black-label");
-    const opacityLabel = $("#opacity-label");
-    const bodyHint = $("#body-hint");
-
-    if (waterLabel) {
-      waterLabel.textContent =
-        state.mode === "ink" ? "Dilution (water)" : "Water";
-    }
-    if (waterHint) {
-      const hints = {
-        watercolour:
-          "More water → lighter wash. Paper is your lightest value — avoid white paint when you can.",
-        gouache:
-          "Water thins for washes; dry gouache is opaque. Designers often lighten with white, not only water.",
-        ink: "More water → lighter wash. Layer dry glazes for depth; dye inks stain, pigment inks sit more on the surface.",
-      };
-      waterHint.textContent = hints[state.mode] || hints.watercolour;
-    }
-    if (whiteLabel) {
-      whiteLabel.textContent =
-        state.mode === "gouache"
-          ? "White (zinc / titanium)"
-          : state.mode === "oil"
-            ? "Titanium / lead white (proxy)"
-            : "Titanium white";
-    }
-    if (blackLabel) {
-      blackLabel.textContent =
-        state.mode === "oil" ? "Ivory / lamp black" : "Carbon black";
-    }
-    if (opacityLabel) {
-      opacityLabel.textContent =
-        state.mode === "oil"
-          ? "Body / paint load"
-          : state.mode === "gouache"
-            ? "Opacity / body"
-            : "Body / covering power";
-    }
-    if (bodyHint) {
-      const hints = {
-        gouache:
-          "High opacity covers like designer’s gouache. Lower body + water for more watercolour-like layers.",
-        acrylic:
-          "White tints, black shades. High body covers the ground; lower body acts more like a glaze.",
-        oil: "Mass-tone first, then tint/shade. Lower body ≈ more medium — fat-over-lean still applies on the canvas.",
-      };
-      bodyHint.textContent = hints[state.mode] || hints.acrylic;
-    }
-
-    // Mode-sensible default opacity when switching
-    if (state.mode === "gouache" && Number(el.opacitySlider.value) < 70) {
-      // leave user values if already set; only nudge on first switch via defaults in mode click
+    for (const [sel, copy] of Object.entries(CONTROL_COPY)) {
+      const node = $(sel);
+      if (node) node.textContent = copy[state.mode] ?? copy.default;
     }
   }
 
@@ -863,7 +836,7 @@
     }
 
     renderHueWheel(result);
-    renderValueStrip();
+    renderLadders();
 
     document.dispatchEvent(
       new CustomEvent("mixer:update", {
@@ -895,20 +868,23 @@
     redoStack.length = 0;
   }
 
+  const SLIDER_KEYS = ["water", "white", "black", "opacity"];
+
+  /** Push state's slider values into the range inputs. */
+  function syncSliders() {
+    for (const key of SLIDER_KEYS) {
+      el[`${key}Slider`].value = String(state[key]);
+    }
+  }
+
   function applySnapshot(snap) {
     if (!snap) return;
     state.mode = MODES.includes(snap.mode) ? snap.mode : state.mode;
     state.slots = (snap.slots || []).map((s) => ({ ...s }));
-    state.water = snap.water ?? state.water;
-    state.white = snap.white ?? state.white;
-    state.black = snap.black ?? state.black;
-    state.opacity = snap.opacity ?? state.opacity;
+    for (const key of SLIDER_KEYS) state[key] = snap[key] ?? state[key];
     if (snap.ground) state.ground = snap.ground;
     if (snap.glaze) state.glaze = snap.glaze.map((g) => ({ ...g }));
-    if (el.waterSlider) el.waterSlider.value = String(state.water);
-    if (el.whiteSlider) el.whiteSlider.value = String(state.white);
-    if (el.blackSlider) el.blackSlider.value = String(state.black);
-    if (el.opacitySlider) el.opacitySlider.value = String(state.opacity);
+    syncSliders();
     if (el.groundSelect) el.groundSelect.value = state.ground;
     renderMode();
   }
@@ -1108,60 +1084,15 @@
 
     // Harmony rings for current mix
     if (showHarmonyRings && state.slots.length) {
-      const hsl = hexToHsl(result.display);
-      if (hsl.s >= 0.08) {
-        const ringAt = (hue, color, width) => {
-          const ang = (hue * Math.PI) / 180;
-          const x = cx + Math.cos(ang) * rMid;
-          const y = cy + Math.sin(ang) * rMid;
-          ctx.beginPath();
-          ctx.arc(x, y, 11, 0, Math.PI * 2);
-          ctx.strokeStyle = color;
-          ctx.lineWidth = width || 1.5;
-          ctx.setLineDash([3, 3]);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        };
-        // analogous band
-        ctx.beginPath();
-        ctx.strokeStyle = "rgba(28,26,23,0.2)";
-        ctx.lineWidth = 6;
-        const start = ((hsl.h - 30) * Math.PI) / 180;
-        const end = ((hsl.h + 30) * Math.PI) / 180;
-        ctx.arc(cx, cy, rMid, start, end);
-        ctx.stroke();
-        ringAt((hsl.h + 180) % 360, "rgba(28,26,23,0.45)", 2);
-        ringAt((hsl.h + 120) % 360, "rgba(43,76,155,0.5)", 1.5);
-        ringAt((hsl.h + 240) % 360, "rgba(43,76,155,0.5)", 1.5);
-      }
+      drawHarmonyRings(ctx, hexToHsl(result.display), cx, cy, rMid);
     }
 
     // Parent tubes
     state.slots.forEach((s) => plot(s.hex, "tube"));
 
     // Current mix
-    if (state.slots.length) {
-      plot(result.display, "mix");
-      const hsl = hexToHsl(result.display);
-      const temp = temperatureLabel(hsl.h, hsl.s, hsl.l);
-      if (el.tempChip) {
-        el.tempChip.hidden = false;
-        el.tempChip.textContent = temp;
-      }
-      if (el.wheelReadout) {
-        el.wheelReadout.textContent =
-          hsl.s < 0.06
-            ? `Mix is low-chroma (≈ neutral) · ${result.display}`
-            : `Hue ≈ ${Math.round(hsl.h)}° · ${temp} · ${result.display}`;
-      }
-    } else {
-      if (el.tempChip) el.tempChip.hidden = true;
-      if (el.wheelReadout) {
-        el.wheelReadout.textContent = state.targetHue != null
-          ? `Target hue ≈ ${Math.round(state.targetHue)}° — add paints or pick a suggestion`
-          : "Add paints to place your mix on the wheel.";
-      }
-    }
+    if (state.slots.length) plot(result.display, "mix");
+    renderWheelReadout(result);
 
     // Target from click
     if (state.targetHue != null) {
@@ -1170,6 +1101,58 @@
       renderWheelSuggestions(state.targetHue);
     } else if (el.wheelSuggestions) {
       el.wheelSuggestions.innerHTML = "";
+    }
+  }
+
+  /** Analogous band plus complement and triad rings around the wheel's mid radius. */
+  function drawHarmonyRings(ctx, hsl, cx, cy, rMid) {
+    if (hsl.s < 0.08) return;
+    const ringAt = (hue, color, width) => {
+      const ang = (hue * Math.PI) / 180;
+      const x = cx + Math.cos(ang) * rMid;
+      const y = cy + Math.sin(ang) * rMid;
+      ctx.beginPath();
+      ctx.arc(x, y, 11, 0, Math.PI * 2);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width || 1.5;
+      ctx.setLineDash([3, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    };
+    // analogous band
+    ctx.beginPath();
+    ctx.strokeStyle = "rgba(28,26,23,0.2)";
+    ctx.lineWidth = 6;
+    const start = ((hsl.h - 30) * Math.PI) / 180;
+    const end = ((hsl.h + 30) * Math.PI) / 180;
+    ctx.arc(cx, cy, rMid, start, end);
+    ctx.stroke();
+    ringAt((hsl.h + 180) % 360, "rgba(28,26,23,0.45)", 2);
+    ringAt((hsl.h + 120) % 360, "rgba(43,76,155,0.5)", 1.5);
+    ringAt((hsl.h + 240) % 360, "rgba(43,76,155,0.5)", 1.5);
+  }
+
+  function renderWheelReadout(result) {
+    if (!state.slots.length) {
+      if (el.tempChip) el.tempChip.hidden = true;
+      if (el.wheelReadout) {
+        el.wheelReadout.textContent = state.targetHue != null
+          ? `Target hue ≈ ${Math.round(state.targetHue)}° — add paints or pick a suggestion`
+          : "Add paints to place your mix on the wheel.";
+      }
+      return;
+    }
+    const hsl = hexToHsl(result.display);
+    const temp = temperatureLabel(hsl.h, hsl.s, hsl.l);
+    if (el.tempChip) {
+      el.tempChip.hidden = false;
+      el.tempChip.textContent = temp;
+    }
+    if (el.wheelReadout) {
+      el.wheelReadout.textContent =
+        hsl.s < 0.06
+          ? `Mix is low-chroma (≈ neutral) · ${result.display}`
+          : `Hue ≈ ${Math.round(hsl.h)}° · ${temp} · ${result.display}`;
     }
   }
 
@@ -1222,66 +1205,219 @@
     renderHueWheel(computeDisplayedResult());
   }
 
-  function renderValueStrip() {
-    if (!el.valueStrip) return;
+  // ——— Tints · tones · shades ———
+  // Every ladder is 7 steps of the current mix pushed one way: toward white
+  // (or water on wash mediums), toward its complement, toward black. Opaque
+  // mediums get a fourth row for body. Each step carries a `data-load` payload
+  // so a tap can reproduce it in the mixer.
+
+  const TINT_WATER = [0, 12, 25, 40, 55, 70, 85];
+  const TINT_WHITE = [0, 10, 25, 40, 55, 70, 85];
+  const SHADE_BLACK = [0, 5, 10, 20, 30, 45, 60];
+  const EXTRA_FRACTIONS = [0, 0.1, 0.2, 0.35, 0.5, 0.75, 1];
+  const BODY_OPACITY = [20, 35, 50, 65, 80, 90, 100];
+  const GOUACHE_BODY = [
+    [70, 40], [50, 55], [35, 70], [20, 80], [10, 90], [5, 95], [0, 100],
+  ];
+
+  function inMix(paint) {
+    return state.slots.some(
+      (s) => s.hex.toLowerCase() === normalizeHex(paint.hex).toLowerCase()
+    );
+  }
+
+  /** Nearest limited-palette paint to the complement of the mass tone, or null when the mix is already neutral. */
+  function complementPaint(massHex) {
+    const rgb = hexToRgb(normalizeHex(massHex));
+    const chroma = (Math.max(rgb.r, rgb.g, rgb.b) - Math.min(rgb.r, rgb.g, rgb.b)) / 255;
+    if (chroma < 0.12) return null;
+    const target = (hexToHsl(massHex).h + 180) % 360;
+    const best = window.PAINT_PALETTES.limited
+      .filter((p) => p.family !== "neutral" && filterAcrylicOnly(p) && !inMix(p))
+      .map((p) => ({ p, dist: hueDistance(target, hexToHsl(p.hex).h) }))
+      .sort((a, b) => a.dist - b.dist)[0];
+    return best ? best.p : null;
+  }
+
+  /** A black tube from the current brand line, falling back to the limited palette's Ivory Black. */
+  function washBlackPaint() {
+    const brand = currentBrand();
+    const order = ["ivory black", "lamp black", "mars black", "carbon black", "black"];
+    const paints = (brand && brand.paints) || [];
+    for (const key of order) {
+      const hit = paints.find((p) => p.name.toLowerCase().includes(key) && !p.acrylicOnly);
+      if (hit) return { name: hit.name, hex: hit.hex, note: hit.pigment };
+    }
+    return { name: "Ivory Black", hex: "#1A1A1A" };
+  }
+
+  function stepLabel(v, unit) {
+    return v === 0 ? "mix" : `${unit}${v}`;
+  }
+
+  function fractionLabel(f) {
+    if (f === 0) return "mix";
+    return f === 1 ? "1:1" : `+${Math.round(f * 100)}%`;
+  }
+
+  /** A row that mixes `paint` in at each of EXTRA_FRACTIONS; wash mediums show it at full strength. */
+  function extraPaintRow(name, via, paint, strength) {
+    return {
+      name,
+      via,
+      steps: EXTRA_FRACTIONS.map((f) => ({
+        hex: computeDisplayedResult({
+          ...strength,
+          extra: [{ hex: paint.hex, factor: f, name: paint.name }],
+        }).display,
+        label: fractionLabel(f),
+        current: false,
+        load: f === 0 ? null : { paint, fraction: f },
+      })),
+    };
+  }
+
+  /** A row that sweeps one slider; the step matching the slider's value is marked current. */
+  function sliderRow(name, via, key, values, label) {
+    return {
+      name,
+      via,
+      steps: values.map((v) => ({
+        hex: computeDisplayedResult({ [key]: v }).display,
+        label: label(v),
+        current: state[key] === v,
+        load: { [key]: v },
+      })),
+    };
+  }
+
+  function tintRow() {
+    if (isWashMedium()) {
+      const via = state.mode === "ink" ? "dilution" : "water — paper is the white";
+      return sliderRow("Tints", via, "water", TINT_WATER, (v) => stepLabel(v, "w"));
+    }
+    const via = state.mode === "gouache" ? "zinc / titanium white" : "titanium white";
+    return sliderRow("Tints", via, "white", TINT_WHITE, (v) => (v === 0 ? "0" : `+${v}`));
+  }
+
+  function toneRow(mass, strength) {
+    const comp = complementPaint(mass);
+    if (!comp) {
+      return { name: "Tones", via: "mix is already neutral — nothing left to grey down", steps: [] };
+    }
+    const via = `+ ${comp.name} (complement)${isWashMedium() ? ", at full strength" : ""}`;
+    return extraPaintRow("Tones", via, comp, strength);
+  }
+
+  function shadeRow(strength) {
+    if (isWashMedium()) {
+      const blk = washBlackPaint();
+      const via = `+ ${blk.name}, at full strength — most painters darken with the complement instead`;
+      return extraPaintRow("Shades", via, blk, strength);
+    }
+    return sliderRow("Shades", blackName().toLowerCase(), "black", SHADE_BLACK, (v) =>
+      v === 0 ? "0" : `+${v}`
+    );
+  }
+
+  /** Opaque mediums only — wash strength is already the tint row. */
+  function bodyRow() {
+    const isG = state.mode === "gouache";
+    const via = isG ? "water and body — thin wash to full matte" : "thin glaze to full covering power";
+    const steps = (isG ? GOUACHE_BODY : BODY_OPACITY).map((v) => {
+      const ov = isG ? { water: v[0], opacity: v[1] } : { opacity: v };
+      const opacity = isG ? v[1] : v;
+      return {
+        hex: computeDisplayedResult(ov).display,
+        label: opacity === 100 ? "full" : `${opacity}%`,
+        current: SLIDER_KEYS.every((k) => ov[k] == null || state[k] === ov[k]),
+        load: ov,
+      };
+    });
+    return { name: "Body", via, steps };
+  }
+
+  function ladderStepHtml(row, st) {
+    const cls = `value-step${st.current ? " is-current" : ""}`;
+    const inner = `<span class="chip" style="background:${st.hex}"></span>
+      <span class="lbl">${escapeHtml(st.label)}</span>`;
+    if (!st.load) return `<div class="${cls}" title="${escapeHtml(st.hex)}">${inner}</div>`;
+    const load = escapeHtml(JSON.stringify(st.load));
+    const aria = escapeHtml(`${row.name} ${st.label} — ${st.hex}`);
+    return `<button type="button" class="${cls}" data-load="${load}" aria-label="${aria}">${inner}</button>`;
+  }
+
+  function renderLadders() {
+    if (!el.ladders) return;
     if (!state.slots.length) {
-      el.valueStrip.innerHTML =
-        '<p class="micro" style="grid-column:1/-1">Add paints to see value steps.</p>';
-      if (el.valueStripHint) {
-        el.valueStripHint.textContent = usesDilution()
-          ? "Same mix at lighter → fuller strength (water / dilution)."
-          : "Same mix from thin body → full covering power.";
-      }
+      el.ladders.innerHTML =
+        '<p class="micro">Add paints to see tints, tones and shades.</p>';
       return;
     }
 
-    const steps = [];
-    if (state.mode === "watercolour" || state.mode === "ink") {
-      // pale → full
-      [85, 70, 55, 40, 25, 12, 0].forEach((water) => {
-        const r = computeDisplayedResult({ water });
-        steps.push({
-          hex: r.display,
-          label: water === 0 ? "full" : `w${water}`,
-        });
-      });
-      if (el.valueStripHint) {
-        el.valueStripHint.textContent =
-          "Water high → low (pale wash → mass-tone).";
-      }
-    } else if (state.mode === "gouache") {
-      [70, 50, 35, 20, 10, 5, 0].forEach((water, i) => {
-        const opacity = [40, 55, 70, 80, 90, 95, 100][i];
-        const r = computeDisplayedResult({ water, opacity });
-        steps.push({ hex: r.display, label: water ? `w${water}` : "body" });
-      });
-      if (el.valueStripHint) {
-        el.valueStripHint.textContent =
-          "Gouache: more water / less body → fuller matte body.";
-      }
-    } else {
-      [20, 35, 50, 65, 80, 90, 100].forEach((opacity) => {
-        const r = computeDisplayedResult({ opacity });
-        steps.push({
-          hex: r.display,
-          label: opacity === 100 ? "full" : `${opacity}%`,
-        });
-      });
-      if (el.valueStripHint) {
-        el.valueStripHint.textContent =
-          "Body / covering power: thin glaze → solid mass-tone.";
-      }
-    }
+    const wash = isWashMedium();
+    const mass = computeMassTone().pigment;
+    // Tones and shades are about the pigment mix, not the wash — on wash
+    // mediums show them at full strength so the rows all start from one chip.
+    const strength = wash ? { water: 0 } : {};
+    const rows = [tintRow(), toneRow(mass, strength), shadeRow(strength)];
+    if (!wash) rows.push(bodyRow());
 
-    el.valueStrip.innerHTML = steps
-      .map(
-        (s) =>
-          `<div class="value-step" title="${escapeHtml(s.hex)}">
-            <div class="chip" style="background:${s.hex}"></div>
-            <span class="lbl">${escapeHtml(s.label)}</span>
-          </div>`
-      )
+    el.ladders.innerHTML = rows
+      .map((row) => {
+        const steps = row.steps.length
+          ? `<div class="value-strip">${row.steps.map((st) => ladderStepHtml(row, st)).join("")}</div>`
+          : "";
+        return `<div class="ladder">
+          <p class="ladder-head"><strong>${escapeHtml(row.name)}</strong> <span class="micro">${escapeHtml(row.via)}</span></p>
+          ${steps}
+        </div>`;
+      })
       .join("");
+  }
+
+  // Add `paint` at `fraction` of the mix's current pigment total. Parts are
+  // integers, so a small fraction of a 1-part mix scales the existing slots
+  // up first — "+10%" on one tube becomes 10 parts to 1, not 1 to 1.
+  function addToMixWithParts(paint, fraction) {
+    const hex = normalizeHex(paint.hex).toLowerCase();
+    const others = state.slots.filter(
+      (s) => !(s.hex.toLowerCase() === hex && s.name === paint.name)
+    );
+    const total = others.reduce((a, s) => a + s.parts, 0);
+    const maxPart = Math.max(...others.map((s) => s.parts), 1);
+    let best = { m: 1, parts: 1, err: Infinity };
+    for (let m = 1; m * maxPart <= 12; m++) {
+      const parts = clamp(Math.round(fraction * total * m), 1, 12);
+      const err = Math.abs(parts / (total * m) - fraction);
+      if (err < best.err - 1e-9) best = { m, parts, err };
+    }
+    let slot = state.slots.find(
+      (s) => s.hex.toLowerCase() === hex && s.name === paint.name
+    );
+    if (slot) {
+      pushUndo();
+    } else {
+      if (!addToMix(paint)) return;
+      slot = state.slots[state.slots.length - 1];
+    }
+    for (const s of others) s.parts = s.parts * best.m;
+    slot.parts = best.parts;
+    renderAll();
+    toast(`${paint.name} at ${best.parts} part${best.parts === 1 ? "" : "s"} to ${total * best.m}`);
+  }
+
+  function loadLadderStep(load) {
+    if (load.paint) {
+      addToMixWithParts(load.paint, load.fraction);
+      return;
+    }
+    pushUndo();
+    for (const key of SLIDER_KEYS) {
+      if (load[key] != null) state[key] = load[key];
+    }
+    syncSliders();
+    renderResult();
   }
 
   function renderGlaze() {
@@ -1332,7 +1468,7 @@
       el.historyList.appendChild(empty);
       return;
     }
-    history.forEach((item, i) => {
+    history.forEach((item) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "history-item";
@@ -1616,6 +1752,14 @@
         handleWheelPointer(e.clientX, e.clientY);
       });
     }
+    if (el.ladders) {
+      el.ladders.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-load]");
+        if (!btn) return;
+        loadLadderStep(JSON.parse(btn.dataset.load));
+      });
+    }
+
     if (el.wheelSuggestions) {
       el.wheelSuggestions.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-sug-hex]");

@@ -11,8 +11,8 @@
        the two latin files means they land before first paint, so no swap. -->
   <link rel="preload" href="fonts/dm-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/fonts.css?v=24" />
-  <link rel="stylesheet" href="css/styles.css?v=24" />
+  <link rel="stylesheet" href="css/fonts.css?v=25" />
+  <link rel="stylesheet" href="css/styles.css?v=25" />
 </head>
 <body data-mode="watercolour">
   <a class="skip-link" href="#mixer">Skip to mixer</a>
@@ -155,7 +155,7 @@
           <input type="range" id="white-slider" min="0" max="90" value="0" />
         </div>
 
-        <div class="control-block" data-show-modes="acrylic oil" id="ctrl-black" hidden>
+        <div class="control-block" data-show-modes="gouache acrylic oil" id="ctrl-black" hidden>
           <label class="field-label" for="black-slider">
             <span id="black-label">Carbon black</span>
             <span class="value-readout" id="black-readout">0%</span>
@@ -293,7 +293,7 @@
     <details class="panel fold reference-panel" id="reference-panel" open>
       <summary class="fold-summary">
         <h2 id="reference-heading">Reference</h2>
-        <span class="fold-hint">Hue wheel · value strip</span>
+        <span class="fold-hint">Hue wheel · tints, tones, shades</span>
       </summary>
       <div class="fold-body">
         <p class="hint">Where the mix sits in hue, and how it reads lighter → fuller.</p>
@@ -310,9 +310,9 @@
           </div>
 
           <div class="value-block">
-            <h3 class="ref-subhead">Value strip</h3>
-            <p class="micro" id="value-strip-hint">Same mix at lighter → fuller strength.</p>
-            <div id="value-strip" class="value-strip" aria-label="Value steps of current mix"></div>
+            <h3 class="ref-subhead">Tints · tones · shades</h3>
+            <p class="micro" id="value-strip-hint">Each row pushes your mix one way; the outlined step is where you are. Tap a step to load it.</p>
+            <div id="ladders" class="ladders" aria-label="Tint, tone and shade ladders of the current mix"></div>
             <div class="temp-chip" id="temp-chip" hidden></div>
             <label class="wheel-harmony-toggle">
               <input type="checkbox" id="show-harmony-rings" checked />
@@ -638,7 +638,7 @@
           <ul>
             <li><strong>Hue wheel</strong> — mix and tube positions; click for a target hue and nearest paints</li>
             <li><strong>Harmony rings</strong> — optional arcs for analogous / complement / triad</li>
-            <li><strong>Value strip</strong> — same mix lighter → fuller (water or body steps)</li>
+            <li><strong>Tints · tones · shades</strong> — your mix pushed toward white (or water), its complement, and black; plus body strength on opaque mediums. Tap a step to load it.</li>
             <li><strong>Temperature</strong> chip — warm / cool / neutral bias</li>
           </ul>
         </section>
@@ -731,12 +731,12 @@
   <!-- Print-only palette chart -->
   <div id="print-chart-root" class="print-chart-root" aria-hidden="true"></div>
 
-  <script defer src="vendor/spectral.min.js?v=24"></script>
-  <script defer src="js/illuminants.js?v=24"></script>
-  <script defer src="js/palettes.js?v=24"></script>
-  <script defer src="js/app.js?v=24"></script>
-  <script defer src="js/studio.js?v=24"></script>
-  <script defer src="js/finder.js?v=24"></script>
-  <script defer src="js/decks.js?v=24"></script>
+  <script defer src="vendor/spectral.min.js?v=25"></script>
+  <script defer src="js/illuminants.js?v=25"></script>
+  <script defer src="js/palettes.js?v=25"></script>
+  <script defer src="js/app.js?v=25"></script>
+  <script defer src="js/studio.js?v=25"></script>
+  <script defer src="js/finder.js?v=25"></script>
+  <script defer src="js/decks.js?v=25"></script>
 </body>
 </html>

@@ -7,6 +7,7 @@ Colour Mixer is for planning a mix before you commit pigment to paper. Build a r
 ## Features
 
 - [Mix](https://mixer.naklitechie.com/#mixer): build a recipe from 1–4 paints with ratio parts, water/white/black, and a live pigment-mixed result
+- [Reference](https://mixer.naklitechie.com/): hue wheel with harmony rings, and tint / tone / shade ladders of the current mix (white or water, the complement, black; tap a step to load it)
 - [Paint library](https://mixer.naklitechie.com/): search ~3,700 real paints by name or pigment code, filter by handling properties, and find cross-brand dupes by ΔE
 - [Mixing decks](https://mixer.naklitechie.com/): themed recipe cards, plus "Two paints" (every ratio between two pigments), "Whole palette" (the N×N mixing chart, predicted or as a blank template to paint into), "From a photo", and "Match a colour" (reverse mixing by ΔE)
 - [Studio tools](https://mixer.naklitechie.com/): ratio strip, A/B compare, printable palette chart, tips, and mix history
