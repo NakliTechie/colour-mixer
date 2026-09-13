@@ -11,8 +11,8 @@
        the two latin files means they land before first paint, so no swap. -->
   <link rel="preload" href="fonts/dm-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/fonts.css?v=26" />
-  <link rel="stylesheet" href="css/styles.css?v=26" />
+  <link rel="stylesheet" href="css/fonts.css?v=27" />
+  <link rel="stylesheet" href="css/styles.css?v=27" />
 </head>
 <body data-mode="watercolour">
   <a class="skip-link" href="#mixer">Skip to mixer</a>
@@ -562,6 +562,22 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <!-- Guided tour: spotlight + a card fixed at the foot of the viewport -->
+  <div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text">
+    <div class="tour-spot" id="tour-spot" aria-hidden="true"></div>
+    <div class="tour-card">
+      <p class="tour-count" id="tour-count">1 of 7</p>
+      <h2 class="tour-title" id="tour-title">Start with the medium</h2>
+      <p class="tour-text" id="tour-text"></p>
+      <div class="tour-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="tour-skip">Skip</button>
+        <span class="tour-spacer"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="tour-back" disabled>Back</button>
+        <button type="button" class="btn btn-primary btn-sm" id="tour-next">Next</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Help modal -->
   <div class="help-overlay" id="help-modal" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
     <div class="help-dialog">
@@ -575,13 +591,17 @@
           Colours blend like pigment (Kubelka–Munk via spectral.js), not like screen RGB averages.
           Values are approximate mass-tones for planning — not brand-certified lab data.
         </p>
+        <p class="help-tour-row">
+          <button type="button" class="btn btn-primary btn-sm" data-start-tour>Take the tour</button>
+          <span class="micro">Seven stops, about a minute. Arrow keys move, Esc leaves.</span>
+        </p>
 
         <section class="help-section">
           <h3>1. Choose a medium</h3>
           <p>Switch at the top:</p>
           <ul>
             <li><strong>Watercolour</strong> — lighten with water; paper is your white</li>
-            <li><strong>Gouache</strong> — water + white + body (matte / opaque)</li>
+            <li><strong>Gouache</strong> — water + white + black + body (matte / opaque)</li>
             <li><strong>Acrylic</strong> — white, black, covering power</li>
             <li><strong>Oil</strong> — same body controls; linen ground by default</li>
             <li><strong>Ink</strong> — dilution washes</li>
@@ -638,7 +658,7 @@
           <ul>
             <li><strong>Hue wheel</strong> — mix and tube positions; click for a target hue and nearest paints</li>
             <li><strong>Harmony rings</strong> — optional arcs for analogous / complement / triad</li>
-            <li><strong>Tints · tones · shades</strong> — your mix pushed toward white (or water), its complement, and black; plus body strength on opaque mediums. Tap a step to load it.</li>
+            <li><strong>Tints · tones · shades</strong> — three ladders of the current mix. <em>Tints</em> add white (or water on wash mediums — paper is the white). <em>Tones</em> add the nearest limited-palette complement, so the row names a real tube. <em>Shades</em> add black — on watercolour and ink that is a black from your brand line, with the reminder that most painters darken with the complement instead. Opaque mediums get a fourth <em>Body</em> row. The outlined step is where your sliders are; tap any step to load it — slider rows set the slider, paint rows add the tube with parts scaled so "+10%" on one tube reads 10 parts to 1</li>
             <li><strong>Temperature</strong> chip — warm / cool / neutral bias</li>
           </ul>
         </section>
@@ -692,7 +712,8 @@
           <h3>Keyboard &amp; tips</h3>
           <ul>
             <li><kbd>?</kbd> or <kbd>Shift+/</kbd> — open this help</li>
-            <li><kbd>Esc</kbd> — close help</li>
+            <li><kbd>Esc</kbd> — close help or leave the tour</li>
+            <li><kbd>←</kbd> <kbd>→</kbd> — move through the tour</li>
             <li>On phones, a sticky bar keeps hex + recipe visible while you scroll</li>
             <li>Sister tool: <a href="https://hueandcry.naklitechie.com/" target="_blank" rel="noopener">Hue &amp; Cry</a> — Sanzo Wada combinations from a photo</li>
             <li>Sister tool: <a href="https://rangrez.naklitechie.com/" target="_blank" rel="noopener">Rangrez</a></li>
@@ -731,12 +752,13 @@
   <!-- Print-only palette chart -->
   <div id="print-chart-root" class="print-chart-root" aria-hidden="true"></div>
 
-  <script defer src="vendor/spectral.min.js?v=26"></script>
-  <script defer src="js/illuminants.js?v=26"></script>
-  <script defer src="js/palettes.js?v=26"></script>
-  <script defer src="js/app.js?v=26"></script>
-  <script defer src="js/studio.js?v=26"></script>
-  <script defer src="js/finder.js?v=26"></script>
-  <script defer src="js/decks.js?v=26"></script>
+  <script defer src="vendor/spectral.min.js?v=27"></script>
+  <script defer src="js/illuminants.js?v=27"></script>
+  <script defer src="js/palettes.js?v=27"></script>
+  <script defer src="js/app.js?v=27"></script>
+  <script defer src="js/studio.js?v=27"></script>
+  <script defer src="js/finder.js?v=27"></script>
+  <script defer src="js/decks.js?v=27"></script>
+  <script defer src="js/tour.js?v=27"></script>
 </body>
 </html>
