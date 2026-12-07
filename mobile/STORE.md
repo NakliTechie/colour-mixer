@@ -46,9 +46,18 @@ Still open:
 3. Store contact email (shown publicly on the listing).
 4. 12 testers for the closed test, then 14 days, then the production application.
 
-**App Store.** Bundle id registered (`DP47JJ4BTT`), App Store profile created. The App Store Connect
-API cannot create the app record, so the record needs a web sign-in. After that the listing,
-price, screenshots, build upload and review submission can all go through the API key.
+**App Store.** App "Colour Mixer" (Apple id 6843964193, SKU `colour-mixer-ios`, en-GB) submitted
+for review on 7 Dec 2026 with build 1 (1.0); state Waiting for Review, release automatic after
+approval. Done: subtitle, description, keywords, support and privacy URLs, categories Graphics &
+Design and Education, age rating with no objectionable content, price $1.99 (proceeds $1.69), all
+territories except China mainland (needs an ICP filing and a security assessment), privacy label
+"Data Not Collected" (published), 5 iPhone 6.9" and 5 iPad 13" screenshots, review notes.
+Still open:
+
+1. Paid Apps Agreement shows "New": update the legal entity, sign it, add bank and tax details.
+   Apple does not sell the app until it is active.
+2. EU trader status (Digital Services Act) under Business, Compliance Requirements.
+3. Small Business Program enrolment, for the 15% rate.
 
 ## Listing copy
 
