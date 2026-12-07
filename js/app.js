@@ -1623,6 +1623,23 @@
   // ——— Photo match ———
   let photoImage = null;
 
+  // One way in for a photo, whatever picked it: the hidden file input on the
+  // web, or the native photo picker in the packaged app (see MixerCore.loadPhoto).
+  function loadPhotoFromSrc(src, done) {
+    const img = new Image();
+    img.onload = () => {
+      photoImage = img;
+      el.photoWorkspace.classList.remove("hidden");
+      drawPhoto();
+      if (done) done();
+    };
+    img.onerror = () => {
+      toast("That photo would not open");
+      if (done) done();
+    };
+    img.src = src;
+  }
+
   function drawPhoto() {
     const canvas = el.photoCanvas;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -2014,14 +2031,7 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        photoImage = img;
-        el.photoWorkspace.classList.remove("hidden");
-        drawPhoto();
-        URL.revokeObjectURL(url);
-      };
-      img.src = url;
+      loadPhotoFromSrc(url, () => URL.revokeObjectURL(url));
     });
 
     el.photoCanvas.addEventListener("click", (e) => {
@@ -2093,6 +2103,7 @@
       paintTagRenderer = fn;
       renderPalettes();
     },
+    loadPhoto: (src) => loadPhotoFromSrc(src),
   };
 
   if (document.readyState === "loading") {

@@ -893,6 +893,13 @@ button.value-step:hover .chip {
   border: 1px solid var(--line);
 }
 
+/* A share link is one long unbroken string, so without this it widens the
+   whole page on a phone and the layout scrolls sideways. */
+#share-url-text {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
 .saved-list {
   display: flex;
   flex-direction: column;

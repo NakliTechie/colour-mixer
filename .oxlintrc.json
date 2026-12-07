@@ -1,1 +1,8 @@
-{ "extends": ["/Users/chiragpatnaik/Code/nakli-lint/.oxlintrc.json"] }
+{
+  // vendor/ holds third-party libraries as published, so they are not ours to
+  // restyle. This covers a run over the whole repo; the commit gate lints
+  // staged files one by one, which skips these patterns, so each vendored file
+  // also carries its own oxlint-disable line.
+  "extends": ["/Users/chiragpatnaik/Code/nakli-lint/.oxlintrc.json"],
+  "ignorePatterns": ["dist/", "vendor/", "*.min.js", "node_modules/"]
+}

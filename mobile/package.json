@@ -1,0 +1,33 @@
+{
+  "name": "colour-mixer-mobile",
+  "version": "1.0.0",
+  "description": "Native iOS and Android shell for the Colour Mixer web app",
+  "scripts": {
+    "sync:web": "node sync-web.mjs",
+    "sync": "node sync-web.mjs && cap sync && node register-ios-plugins.mjs",
+    "open:ios": "cap open ios",
+    "open:android": "cap open android",
+    "run:ios": "cap run ios",
+    "run:android": "cap run android",
+    "register:ios": "node register-ios-plugins.mjs"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/camera": "^9.0.0",
+    "@capacitor/cli": "^9.1.0",
+    "@capacitor/clipboard": "^9.0.2",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.1.0",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "private": true,
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0"
+  }
+}

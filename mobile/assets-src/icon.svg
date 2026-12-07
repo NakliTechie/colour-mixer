@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- App mark: the two overlapping pigment discs from the site favicon, on
+       the paper-white ground the mixer uses. Ultramarine #2B4C9B over
+       Cadmium Yellow #F2B705; the overlap shows the mixed green, which is
+       what the app is for. -->
+  <rect width="1024" height="1024" fill="#F7F4EE"/>
+  <g>
+    <circle cx="400" cy="430" r="250" fill="#2B4C9B"/>
+    <circle cx="624" cy="594" r="250" fill="#F2B705"/>
+    <!-- The intersection, drawn as the pigment mix rather than a blend mode
+         so every rasteriser agrees on the colour. -->
+    <path d="M400 430 m 0 0" fill="none"/>
+    <clipPath id="disc-a">
+      <circle cx="400" cy="430" r="250"/>
+    </clipPath>
+    <g clip-path="url(#disc-a)">
+      <circle cx="624" cy="594" r="250" fill="#5C6B2E"/>
+    </g>
+  </g>
+</svg>

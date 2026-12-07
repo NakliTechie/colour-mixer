@@ -1,0 +1,23 @@
+{
+  "appId": "com.naklitechie.colourmixer",
+  "appName": "Colour Mixer",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "https",
+    "hostname": "mixer.naklitechie.com"
+  },
+  "ios": {
+    "contentInset": "always"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": false,
+      "style": "DARK",
+      "backgroundColor": "#2c3e50"
+    }
+  }
+}

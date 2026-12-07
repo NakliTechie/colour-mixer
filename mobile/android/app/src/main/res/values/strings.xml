@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Colour Mixer</string>
+    <string name="title_activity_main">Colour Mixer</string>
+    <string name="package_name">com.naklitechie.colourmixer</string>
+    <string name="custom_url_scheme">com.naklitechie.colourmixer</string>
+</resources>

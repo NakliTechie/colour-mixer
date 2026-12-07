@@ -1,0 +1,34 @@
+# Generated: sync-web.mjs rebuilds this from the repo root on every sync.
+www/
+
+# Dependencies
+node_modules/
+
+# Generated icon and splash sources keep their inputs, not their outputs
+assets-src/icon.png
+assets-src/icon-foreground.png
+assets-src/icon-background.png
+assets-src/splash.png
+
+# Android build output
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties
+android/app/release/
+android/capacitor-cordova-android-plugins/
+*.apk
+*.aab
+*.keystore
+
+# iOS build output
+ios/App/build/
+ios/App/Pods/
+ios/App/App/public/
+ios/App/DerivedData/
+ios/.xcode.env.local
+*.xcuserstate
+xcuserdata/
+
+# macOS
+.DS_Store
