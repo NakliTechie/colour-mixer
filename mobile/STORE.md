@@ -24,35 +24,31 @@ Price: **$1.99, paid once, up front.** No in-app purchases and no subscription.
 India and other markets get their own local price, which the store sets from the $1.99 tier unless
 you override it per country.
 
-## Accounts: what exists and what does not
+## Store status (7 Dec 2026)
 
-**Apple — ready.** The personal Apple Developer account (Individual, team `ZLDMS5J4CF`) is enrolled,
-and the distribution certificate and App Store Connect API key are already in
-`~/Code/infra/secrets/apple-personal/`. What is still needed:
+**Builds.** iOS: Release archive exported and signed for the App Store (`App.ipa`, 1.9 MB, profile
+"Colour Mixer App Store", certificate "Apple Distribution: Chirag Patnaik"). Android: signed release
+bundle, version 1 (1.0), upload key `~/Code/infra/secrets/colour-mixer-android.keystore` (alias
+`upload`, password in the `.password` file beside it). Build a signed release with
+`CM_UPLOAD_KEYSTORE=<keystore> CM_UPLOAD_PASSWORD_FILE=<password file> ./gradlew bundleRelease`.
+Build outputs live on `/Volumes/Models2/build/colour-mixer/`.
 
-1. Create the app record in App Store Connect under bundle id `com.naklitechie.colourmixer`.
-2. Enrol in the Small Business Program, or lose 15% of every sale.
-3. Add banking and tax details if this is the first paid app on the account. Apple pays nothing until
-   they are complete.
+**Google Play.** Personal account "Chirag Patnaik" (id 4806706305537615453), reached through the third Google
+login in Chrome Beta (`/console/u/2/`). App "Colour Mixer" created as a paid app (app id
+4974758687491738419). Done: store listing text, icon, feature graphic, 5 phone screenshots,
+category Art & design, privacy policy, ads (none), sign-in (none), target age 13+, data safety (no
+data collected), advertising ID (no), government (no), financial (none), health (none), EU trader
+status (applies). Closed test track "Alpha" has a draft release with bundle 1 (1.0).
+Still open:
 
-**Google — nothing exists.** No Play Console account, no credentials anywhere on this machine. This
-is the long pole, for two reasons:
+1. Payments profile. Play refuses a paid price until one exists (needs bank and tax details).
+2. Content rating questionnaire: needs an email address that IARC and rating bodies may see.
+3. Store contact email (shown publicly on the listing).
+4. 12 testers for the closed test, then 14 days, then the production application.
 
-1. **Registration costs $25, once.** That is a charge, so it waits for your say-so.
-2. **A new personal account cannot publish straight to production.** Google requires personal
-   developer accounts created after 13 November 2023 to run a closed test with **at least 12 testers,
-   opted in continuously for 14 days**, before they may even apply for production access. Google then
-   reviews that application. So a personal account means roughly **three weeks** from registration to
-   a paid app on the store, and you must find 12 people with Android devices.
-   Organisation accounts are exempt, but need business verification including a D-U-N-S number, and
-   Google does not let you convert a personal account to an organisation one later.
-
-That gives you a real choice, which is yours to make:
-
-- **Personal account** — $25, you own it as Chirag, but 12 testers and about three weeks.
-- **Atrium Solutions organisation account** — no tester gate, but it puts a personal NakliTechie
-  tool under the company, with the tax and accounting that implies.
-- **Apple first, Google later** — ship iOS in days, start the Android clock separately.
+**App Store.** Bundle id registered (`DP47JJ4BTT`), App Store profile created. The App Store Connect
+API cannot create the app record, so the record needs a web sign-in. After that the listing,
+price, screenshots, build upload and review submission can all go through the API key.
 
 ## Listing copy
 
