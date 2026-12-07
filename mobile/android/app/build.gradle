@@ -22,8 +22,23 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // The upload key lives outside the repository. Point these at it to sign a release:
+    //   CM_UPLOAD_KEYSTORE=<path to .keystore>  CM_UPLOAD_PASSWORD_FILE=<path to password file>
+    // Without them the release build is left unsigned.
+    signingConfigs {
+        if (System.getenv('CM_UPLOAD_KEYSTORE')) {
+            def pw = new File(System.getenv('CM_UPLOAD_PASSWORD_FILE')).text.trim()
+            upload {
+                storeFile file(System.getenv('CM_UPLOAD_KEYSTORE'))
+                storePassword pw
+                keyAlias 'upload'
+                keyPassword pw
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv('CM_UPLOAD_KEYSTORE')) signingConfig signingConfigs.upload
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
