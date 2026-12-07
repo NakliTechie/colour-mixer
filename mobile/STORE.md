@@ -107,8 +107,8 @@ Still open:
 nothing and sends nothing. Photo and camera access is on-device use, not collection.
 
 **Privacy policy URL:** `https://mixer.naklitechie.com/privacy.html` — written and in the repo at
-`privacy.html`; it goes live with the next deploy. **The contact address in it,
-`hello@naklitechie.com`, is a guess and needs confirming or changing before deploy.**
+`privacy.html`; it goes live with the next deploy. The contact address in it is
+`support@naklitechie.com`, which Cloudflare Email Routing forwards to Chirag's Gmail.
 
 **Support URL:** `https://mixer.naklitechie.com/`
 
