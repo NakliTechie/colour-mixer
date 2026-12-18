@@ -52,6 +52,17 @@ if (!html.includes("</body>")) {
 }
 html = html.replace("</body>", `${tags}</body>`);
 
+// The website footer links to sister sites, the source repo and the web
+// address. A store app keeps only the Help button and the spectral.js credit.
+const footerLinks = /<p class="footer-links">[\s\S]*?<\/p>/;
+if ((html.match(new RegExp(footerLinks.source, "g")) || []).length !== 1) {
+  throw new Error("expected exactly one footer-links paragraph; sync aborted");
+}
+html = html.replace(
+  footerLinks,
+  '<p class="footer-links">\n      <button type="button" class="footer-help-btn" id="open-help-footer">Help</button>\n    </p>'
+);
+
 // A packaged app has no network, so every asset it loads must be bundled.
 // Links a painter can tap are fine: the native glue sends those to the system
 // browser. This checks loaded subresources only — scripts, stylesheets,
