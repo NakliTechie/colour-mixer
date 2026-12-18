@@ -1,13 +1,13 @@
 {
-  "originHash" : "1ad0733a487a7fdd1516e78326254601cc853c3943214c4f88ba7798f24cc32f",
+  "originHash" : "7e058c61d4709cc0b68ac615c808a80f495470d9ae7eb25e9ad1b2154ebcfbd6",
   "pins" : [
     {
       "identity" : "ion-ios-camera",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ionic-team/ion-ios-camera.git",
       "state" : {
-        "revision" : "63eb9b4b9334fb2ca32e26b1afc66c576784eb6a",
-        "version" : "2.0.1"
+        "revision" : "ad80650aee77e08b5f14e711f7a281d3fb8421b5",
+        "version" : "2.0.2"
       }
     },
     {
