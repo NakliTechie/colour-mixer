@@ -7,3 +7,8 @@ plan/
 
 # Autopilot worktrees
 .worktrees/
+
+# SwiftPM & Xcode user state
+ios/ColourMixerCore/.build/
+ios/ColourMixerCore/.swiftpm/
+**/xcuserdata/

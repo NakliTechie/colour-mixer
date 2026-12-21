@@ -1,0 +1,244 @@
+{
+  "mixVectors": [
+    {
+      "name": "blue+yellow 1:1",
+      "entries": [
+        {
+          "hex": "#2B4C9B",
+          "factor": 1
+        },
+        {
+          "hex": "#F5D031",
+          "factor": 1
+        }
+      ],
+      "expectedHex": "#739F4C",
+      "expectedSRGB": [
+        115,
+        159,
+        76
+      ],
+      "expectedOKLab": [
+        0.6517001956622231,
+        -0.08242622380628886,
+        0.09098135636542382
+      ]
+    },
+    {
+      "name": "blue+yellow 1:3",
+      "entries": [
+        {
+          "hex": "#2B4C9B",
+          "factor": 1
+        },
+        {
+          "hex": "#F5D031",
+          "factor": 3
+        }
+      ],
+      "expectedHex": "#C1C63B",
+      "expectedSRGB": [
+        193,
+        198,
+        59
+      ],
+      "expectedOKLab": [
+        0.7982327200807605,
+        -0.057115697882850314,
+        0.1447209609881927
+      ]
+    },
+    {
+      "name": "ultramarine+burnt-sienna 1:1",
+      "entries": [
+        {
+          "hex": "#2B4C9B",
+          "factor": 1
+        },
+        {
+          "hex": "#8A3B1E",
+          "factor": 1
+        }
+      ],
+      "expectedHex": "#464533",
+      "expectedSRGB": [
+        70,
+        69,
+        51
+      ],
+      "expectedOKLab": [
+        0.38604499868801856,
+        -0.0074764238744836065,
+        0.028266415343314366
+      ]
+    },
+    {
+      "name": "quin-rose+hansa-yellow 2:1",
+      "entries": [
+        {
+          "hex": "#C4356A",
+          "factor": 2
+        },
+        {
+          "hex": "#F5D031",
+          "factor": 1
+        }
+      ],
+      "expectedHex": "#D55351",
+      "expectedSRGB": [
+        213,
+        83,
+        81
+      ],
+      "expectedOKLab": [
+        0.6133767450353711,
+        0.1514449038054691,
+        0.06686650884535633
+      ]
+    },
+    {
+      "name": "three-pigment mix",
+      "entries": [
+        {
+          "hex": "#E23C28",
+          "factor": 1.5
+        },
+        {
+          "hex": "#2B4C9B",
+          "factor": 2
+        },
+        {
+          "hex": "#F2B705",
+          "factor": 0.5
+        }
+      ],
+      "expectedHex": "#564D3E",
+      "expectedSRGB": [
+        86,
+        77,
+        62
+      ],
+      "expectedOKLab": [
+        0.4238256210896358,
+        0.00478020872208107,
+        0.02556599061638609
+      ]
+    },
+    {
+      "name": "tint with white",
+      "entries": [
+        {
+          "hex": "#C4356A",
+          "factor": 1
+        },
+        {
+          "hex": "#F7F5F0",
+          "factor": 1.4
+        }
+      ],
+      "expectedHex": "#F394C2",
+      "expectedSRGB": [
+        243,
+        148,
+        194
+      ],
+      "expectedOKLab": [
+        0.7773683394381623,
+        0.12421631542663925,
+        -0.021615897657664696
+      ]
+    },
+    {
+      "name": "shade with black",
+      "entries": [
+        {
+          "hex": "#C4356A",
+          "factor": 1
+        },
+        {
+          "hex": "#1A1A1A",
+          "factor": 0.66
+        }
+      ],
+      "expectedHex": "#82385C",
+      "expectedSRGB": [
+        130,
+        56,
+        92
+      ],
+      "expectedOKLab": [
+        0.4513901890042685,
+        0.11026744778793174,
+        -0.015268905587690118
+      ]
+    },
+    {
+      "name": "phthalo+cad-yellow",
+      "entries": [
+        {
+          "hex": "#0A4D8C",
+          "factor": 1
+        },
+        {
+          "hex": "#F2B705",
+          "factor": 2
+        }
+      ],
+      "expectedHex": "#7DAC27",
+      "expectedSRGB": [
+        125,
+        172,
+        39
+      ],
+      "expectedOKLab": [
+        0.6868657064600192,
+        -0.09994436402798526,
+        0.12954594204000863
+      ]
+    }
+  ],
+  "illuminantVectors": [
+    {
+      "hex": "#2B4C9B",
+      "ill": "d65",
+      "ground": null,
+      "alpha": null,
+      "expectedHex": "#2B4C9B"
+    },
+    {
+      "hex": "#2B4C9B",
+      "ill": "a",
+      "ground": null,
+      "alpha": null,
+      "expectedHex": "#084E9A"
+    },
+    {
+      "hex": "#2B4C9B",
+      "ill": "d75",
+      "ground": null,
+      "alpha": null,
+      "expectedHex": "#314C9B"
+    },
+    {
+      "hex": "#C4356A",
+      "ill": "a",
+      "ground": "#FFFEFA",
+      "alpha": 0.6,
+      "expectedHex": "#E8AEB6"
+    },
+    {
+      "hex": "#F5D031",
+      "ill": "d75",
+      "ground": "#F5EDE0",
+      "alpha": 0.4,
+      "expectedHex": "#F3E2B5"
+    },
+    {
+      "hex": "#8A3B1E",
+      "ill": "a",
+      "ground": "#E8DCC8",
+      "alpha": 0.85,
+      "expectedHex": "#A76A59"
+    }
+  ]
+}
